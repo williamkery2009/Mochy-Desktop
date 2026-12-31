@@ -39,6 +39,9 @@ pub fn platform_words() -> &'static [&'static str] {
         // a 32-bit windows can't run the 64-bit program, so it only ever takes its own
         if cfg!(target_arch = "x86") {
             &["windows-x86"]
+        } else if cfg!(target_arch = "aarch64") {
+            // never fall back to x64, it would have to be translated on an arm processor
+            &["windows-arm64"]
         } else {
             &["windows-x64"]
         }

@@ -1,0 +1,37 @@
+# native arm64 windows build, for arm devices such as pocketnt on android
+name: Windows ARM64
+
+on:
+  push:
+    branches: [pocketnt-arm64]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native
+      - name: Build
+        working-directory: native
+        # ring needs clang on arm64 windows
+        shell: pwsh
+        run: |
+          $env:PATH += ";C:\Program Files\LLVM\bin"
+          cargo build --release --bin mochy-native
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item native/target/release/mochy-native.exe dist/Mochy.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mochy-windows-arm64
+          path: dist/Mochy.exe
+          if-no-files-found: error
