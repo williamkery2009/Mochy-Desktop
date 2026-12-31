@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -26,6 +26,12 @@ jobs:
         run: |
           $env:PATH += ";C:\Program Files\LLVM\bin"
           cargo build --release --bin mochy-native
+      - name: Check no Visual C++ runtime is needed
+        shell: pwsh
+        run: |
+          $imports = & "C:\Program Files\LLVM\bin\llvm-readobj.exe" --coff-imports native/target/release/mochy-native.exe | Select-String 'Name: .*\.dll'
+          $imports
+          if ($imports -match 'vcruntime|msvcp|api-ms-win-crt') { throw 'still needs the runtime' }
       - name: Package
         shell: pwsh
         run: |
@@ -36,3 +42,10 @@ jobs:
           name: Mochy-windows-arm64
           path: dist/Mochy.exe
           if-no-files-found: error
+      - name: Publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Copy-Item dist/Mochy.exe Mochy-windows-arm64.exe
+          gh release create pocketnt-arm64-2 Mochy-windows-arm64.exe --target 2394429f875eec1ca3973519dac726446f1389e8 --prerelease --title "Mochy for Windows ARM64 (PocketNT test build 2)" --notes "Fixes the missing VCRUNTIME140.dll error: the runtime is now built into the exe. Not yet tested on a device."
