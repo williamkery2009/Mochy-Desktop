@@ -4,6 +4,7 @@ name: Windows ARM64
 on:
   push:
     branches: [pocketnt-arm64]
+    paths: [native/**, core/**, .github/workflows/windows-arm64.yml]
   workflow_dispatch:
 
 permissions:
