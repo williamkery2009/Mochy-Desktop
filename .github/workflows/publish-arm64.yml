@@ -23,7 +23,7 @@ jobs:
         run: |
           cp dist/Mochy.exe Mochy-windows-arm64.exe
           gh release create pocketnt-arm64-1 Mochy-windows-arm64.exe \
-            --target d2ba5803eeeeb619bbc472e2fd20cb1c428d2ff5 \
+            --target 12620b5ad3402c0c86363180251dcd89177852a0 \
             --prerelease \
             --title "Mochy for Windows ARM64 (PocketNT test build)" \
             --notes "Native ARM64 build of Mochy Desktop, so PocketNT doesn't have to translate x64 code. Not yet tested on a device. Drawing may still be slow, because PocketNT runs DirectX 12 on the CPU. Source is at this tag; original project: https://github.com/ryukeicii/Mochy-Desktop"
